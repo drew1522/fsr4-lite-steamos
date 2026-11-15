@@ -300,6 +300,16 @@ class LinuxBuild(unittest.TestCase):
         self.assertIsNone(O.analyze(unity), "no Windows exe, so not a game the plugin can set up")
 
 
+class HasOverride(unittest.TestCase):
+    def test_our_override_alone_next_to_others_or_quoted(self):
+        for options in ("WINEDLLOVERRIDES=dxgi=n,b %command%", 'WINEDLLOVERRIDES="winmm=n,b;dxgi=n,b" %command%',
+                        "DXVK_HDR=1 WINEDLLOVERRIDES=dxgi=n %command% --launcher-skip"):
+            self.assertTrue(O.has_override(options, "dxgi.dll"), options)
+        for options in ("", "%command%", "WINEDLLOVERRIDES=winmm=n,b %command%", "WINEDLLOVERRIDES=dxgi=b %command%",
+                        "WINEDLLOVERRIDES=xdxgi=n,b %command%"):
+            self.assertFalse(O.has_override(options, "dxgi.dll"), options)
+
+
 class Sharpness(unittest.TestCase):
     def setUp(self):
         t = temp_dir(self)

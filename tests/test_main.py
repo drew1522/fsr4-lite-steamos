@@ -106,6 +106,35 @@ class Flow(unittest.TestCase):
         self.assertEqual(sorted(os.listdir(self.game)), ["game.exe", "nvngx_dlss.dll"])
         self.assertFalse(self.run_(self.p.get_state())["state"]["games"][0]["installed"])
 
+    def test_a_name_that_worked_is_kept_when_a_session_skips_optiscaler(self):
+        # issue 6: a script swaps launch options and settings between a docked eGPU (no Lite) and handheld (Lite).
+        # Sessions without OptiScaler must not move a setup that works.
+        lite = "WINEDLLOVERRIDES=dxgi=n,b %command%"
+        self.assertTrue(self.run_(self.p.enable_game(42, ""))["ok"])
+
+        def session(options, log=None):
+            self.run_(self.p.session_started(42))
+            if log:
+                touch(os.path.join(self.game, "OptiScaler.log"), log)
+            else:
+                self.p.sessions[42] = time.time() + 5  # started after any older log: this session wrote none
+            return self.run_(self.p.session_ended(42, options))
+
+        # docked before the first Lite session: no launch option, so nothing is judged, even on a new setup
+        r = session("%command% -dx12")
+        self.assertNotIn("retry", r)
+        self.assertIn("without FSR 4.1 Lite's launch option", r["detail"])
+        self.assertTrue(os.path.isfile(os.path.join(self.game, "dxgi.dll")))
+        self.assertEqual(session(lite, LITE_LOG)["verdict"], "lite")  # handheld: Lite ran under dxgi.dll
+        os.remove(os.path.join(self.game, "OptiScaler.log"))
+        r = session(lite)  # launch option there, but OptiScaler didn't load this time
+        self.assertNotIn("retry", r)
+        self.assertEqual(r["verdict"], "lite", "the card keeps what the last real session showed")
+        self.assertIn("has loaded in this game under this name before", r["detail"])
+        self.assertTrue(os.path.isfile(os.path.join(self.game, "dxgi.dll")))
+        self.assertFalse(os.path.exists(os.path.join(self.game, "winmm.dll")))
+        self.assertEqual(self.p.registry["42"]["proxy"], "dxgi.dll")
+
     def test_a_steam_freeze_is_caught_with_its_stack_and_told_after_the_restart(self):
         watch = main.sml_watch
         self.assertTrue(self.run_(self.p.enable_game(42, ""))["ok"])

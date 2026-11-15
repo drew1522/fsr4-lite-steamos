@@ -1165,6 +1165,21 @@ def override_word(proxy):
     return f"WINEDLLOVERRIDES={os.path.splitext(proxy)[0]}=n,b"
 
 
+def has_override(options, proxy):
+    """Whether launch options load this file name from the game's folder (WINEDLLOVERRIDES with <name>=n,b or n),
+    alone or next to other overrides, quoted or not."""
+    name = re.escape(os.path.splitext(proxy)[0])
+    return bool(re.search(rf"""WINEDLLOVERRIDES=["']?([^\s"']*;)?{name}=n""", options or "", re.I))
+
+
+# Why a session without OptiScaler left the setup as it was (issue 6: a player whose script swaps launch options and
+# settings between a docked eGPU, without Lite, and handheld, with it; the plugin kept moving OptiScaler to new names)
+SKIPPED_NO_OVERRIDE = ("Played without FSR 4.1 Lite's launch option, so OptiScaler didn't load. The setup stays as "
+                       "it is.")
+SKIPPED_PROVEN = ("OptiScaler didn't load this session, but it has loaded in this game under this name before, so "
+                  "the setup stays as it is. If it keeps happening, open Check setup.")
+
+
 def with_override(options, proxy):
     """Steam launch options with OptiScaler's override added (merged into an existing WINEDLLOVERRIDES)."""
     options = (options or "").strip()

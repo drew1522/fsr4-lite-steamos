@@ -2,6 +2,15 @@
 
 All notable changes to FSR 4.1 Lite, newest first.
 
+## [2.2.48] - 2026-11-15
+
+### 🐛 Fixed
+- **Games:** a session without OptiScaler no longer moves a setup that works. A session that ran without FSR 4.1
+  Lite's launch option isn't judged at all, and once OptiScaler has loaded under a file name in a game, that name
+  stays. Before, playing without Lite on purpose (a docked eGPU, a script that swaps launch options) moved OptiScaler
+  to the next file name and could break it for the next time. New setups still try the next name when OptiScaler
+  doesn't load. Thanks to rrikiliba for the report and the patch idea.
+
 ## [2.2.47] - 2026-11-13
 
 ### ✨ Added

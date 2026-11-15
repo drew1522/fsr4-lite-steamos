@@ -1031,18 +1031,32 @@ class Plugin:
             fresh = sml_opti.log_time(exe_dir) >= (started or entry.get("installed_at", 0)) - 2
             log = await asyncio.to_thread(sml_opti.read_log, exe_dir) if fresh else ""
             verdict, detail = sml_opti.verdict(log)
+            game = self._game(appid)
+            exe_key = (game or {}).get("exe_name", "").lower()
+            if verdict == "none" and started:
+                # OptiScaler didn't load. A new setup's name gets changed below, but not when the session ran without
+                # our launch option (the player or a script took it out, issue 6), or when OptiScaler already loaded
+                # under this name in this game: then the session tells nothing about the name, and the setup stays.
+                skipped = (sml_opti.SKIPPED_NO_OVERRIDE if not sml_opti.has_override(launch_options, entry["proxy"])
+                           else sml_opti.SKIPPED_PROVEN if entry.get("loaded") or self.loaders.get(exe_key) ==
+                           entry["proxy"] else "")
+                if skipped:
+                    entry["detail"] = skipped
+                    self._event(f"game {appid}: OptiScaler didn't load, setup kept ({entry['proxy']})")
+                    await asyncio.to_thread(self._save_registry)
+                    return dk_rpc.ok(managed=True, verdict=entry.get("verdict", "unplayed"), detail=skipped)
+            if verdict != "none":
+                entry["loaded"] = True  # OptiScaler loaded under this name in this game: never moved off it again
             entry["verdict"], entry["detail"] = verdict, detail
             height = sml_opti.display_height(log) if log else None
             if height and height != entry.get("height"):
                 entry["height"] = height  # the overlay is sized for what the game really draws at
                 await asyncio.to_thread(sml_opti.apply_settings, exe_dir, self._settings_for_ini(height, appid))
             result = {"managed": True, "verdict": verdict, "detail": detail}
-            game = self._game(appid)
             off = await self._quick_exit(appid, entry, verdict, fresh, started, launch_options, game)
             if off:
                 await asyncio.to_thread(self._save_registry)
                 return dk_rpc.ok(**off)
-            exe_key = (game or {}).get("exe_name", "").lower()
             if verdict != "none" and exe_key and self.loaders.get(exe_key) != entry["proxy"]:
                 self.loaders[exe_key] = entry["proxy"]  # OptiScaler loaded under this name: remember it
                 await asyncio.to_thread(dk_fs.write_json, self.loaders_path, self.loaders)
