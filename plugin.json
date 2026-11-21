@@ -5,7 +5,7 @@
   "api_version": 1,
   "main": "main.py",
   "bin": "dist/index.js",
-  "version": "2.2.48",
+  "version": "2.2.49",
   "publish": {
     "tags": [
       "utilities",

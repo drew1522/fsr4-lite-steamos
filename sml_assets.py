@@ -7,7 +7,8 @@
   force the Lite model is never used. OPTISCALER is the fallback when GitHub's API can't be reached at the first
   download.
 - AMD's FSR 4.1.2 files for DirectX 12 and Vulkan, from the FSR 4.1 Lite widget's file mirror (AMD-signed,
-  unmodified), pinned by size and SHA-256.
+  unmodified), pinned by size and SHA-256. GitHub first, then ROG Ally Life's R2 bucket (MIRROR, the widget's own
+  first source) when GitHub fails: the same files, held to the same size and SHA-256.
 - REFramework: the newest nightly from praydog/REFramework-nightly, only once a Capcom RE Engine game that needs it is
   set up (fetch_reframework), looked for once a day after that."""
 import json
@@ -24,6 +25,8 @@ import dk_net
 
 HOSTS = frozenset({"github.com", "objects.githubusercontent.com", "release-assets.githubusercontent.com"})
 REDIRECTS = HOSTS - {"github.com"}
+MIRROR = "https://pub-b170628a8d834de98909a5878680e8d8.r2.dev/fsr4/"  # the widget's R2Files.Fsr4Folder
+MIRROR_HOSTS = frozenset({"pub-b170628a8d834de98909a5878680e8d8.r2.dev"})
 API_HOSTS = frozenset({"api.github.com"})
 API_HEADERS = {"Accept": "application/vnd.github+json", "User-Agent": "FSR4Lite-SteamMachine"}
 OPTI_API = "https://api.github.com/repos/optiscaler/OptiScaler-nightly/releases?per_page=10"
@@ -458,6 +461,18 @@ def runnable(sevenzip, data):
     return copy
 
 
+def _fetch_fsr4(name, spec, path, cancelled, progress):
+    """One of AMD's files from GitHub, else from MIRROR (GitHub down, blocked, or the account unreachable)."""
+    try:
+        dk_net.download(spec["url"], path, spec["size"], spec["sha256"], hosts=HOSTS, redirects=REDIRECTS,
+                        deadline=1800, cancel=cancelled, progress=progress)
+    except dk_net.NetError:
+        if cancelled and cancelled():
+            raise
+        dk_net.download(MIRROR + name, path, spec["size"], spec["sha256"], hosts=MIRROR_HOSTS, redirects=False,
+                        deadline=1800, cancel=cancelled, progress=progress)
+
+
 def fetch(data, sevenzip, progress=None, cancelled=None):
     """Downloads and checks everything not there yet: AMD's files, then OptiScaler's newest nightly (the fallback
     build when GitHub's API can't be reached). progress(done, total) along the way. Raises dk_net.NetError, OSError
@@ -471,8 +486,7 @@ def fetch(data, sevenzip, progress=None, cancelled=None):
     for path, name in zip(fsr4_paths(data), FSR4_FILES):
         spec = FSR4_FILES[name]
         if not (os.path.isfile(path) and os.path.getsize(path) == spec["size"]):
-            dk_net.download(spec["url"], path, spec["size"], spec["sha256"], hosts=HOSTS, redirects=REDIRECTS,
-                            deadline=1800, cancel=cancelled, progress=step(done))
+            _fetch_fsr4(name, spec, path, cancelled, step(done))
         done += spec["size"]
     if not current(data):
         try:

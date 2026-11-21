@@ -112,6 +112,36 @@ class Update(unittest.TestCase):
         self.assertEqual(got[0]["url"], A.OPTISCALER["url"])
         self.assertEqual(got[0]["sha256"], A.OPTISCALER["sha256"])
 
+    @small_fsr4()
+    def test_amds_files_come_from_the_r2_mirror_when_github_fails(self):
+        got = []
+
+        def download(url, dest, limit, sha256, **kw):
+            got.append((url, sha256, kw["hosts"]))
+            if "github.com" in url:
+                raise dk_net.NetError("HTTP 404")
+            with open(dest, "wb") as f:
+                f.truncate(limit)
+
+        with mock.patch("dk_net.download", download), mock.patch("sml_assets.current", return_value="built"):
+            A.fetch(self.data, "7zz")
+        for name, spec in A.FSR4_FILES.items():
+            self.assertIn((spec["url"], spec["sha256"], A.HOSTS), got)
+            self.assertIn((A.MIRROR + name, spec["sha256"], A.MIRROR_HOSTS), got, "same SHA-256 from the mirror")
+            self.assertEqual(os.path.getsize(os.path.join(self.data, "fsr4", name)), spec["size"])
+
+    @small_fsr4()
+    def test_a_cancelled_download_does_not_go_on_to_the_mirror(self):
+        got = []
+
+        def download(url, *a, **kw):
+            got.append(url)
+            raise dk_net.NetError("cancelled")
+
+        with mock.patch("dk_net.download", download), self.assertRaises(dk_net.NetError):
+            A.fetch(self.data, "7zz", cancelled=lambda: True)
+        self.assertEqual(len(got), 1)
+
     def test_the_real_ini_check(self):
         out = temp_dir(self)
         touch(os.path.join(out, "OptiScaler.ini"), b"[FSR]\r\n; comment\r\nFsr4GpuSupport=auto\r\nFsr4Model=auto\r\n")

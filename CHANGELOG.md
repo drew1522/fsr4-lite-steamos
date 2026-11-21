@@ -2,6 +2,13 @@
 
 All notable changes to FSR 4.1 Lite, newest first.
 
+## [2.2.49] - 2026-11-20
+
+### 🔧 Changed
+- **Downloads:** AMD's FSR 4.1.2 files now have a backup source. If GitHub can't be reached, the plugin gets them
+  from the same storage the Windows widget uses, and they still have to match the exact size and fingerprint before
+  they're used.
+
 ## [2.2.48] - 2026-11-15
 
 ### 🐛 Fixed
