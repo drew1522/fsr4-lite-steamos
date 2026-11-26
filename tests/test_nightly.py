@@ -2,6 +2,7 @@
 """OptiScaler from its newest nightly, like the Windows widget's OptiScalerSource: which build is picked, when GitHub
 is asked, what a download has to pass before it's used, and the pinned fallback."""
 import os
+import shutil
 import unittest
 from unittest import mock
 
@@ -112,23 +113,46 @@ class Update(unittest.TestCase):
         self.assertEqual(got[0]["url"], A.OPTISCALER["url"])
         self.assertEqual(got[0]["sha256"], A.OPTISCALER["sha256"])
 
-    @small_fsr4()
-    def test_amds_files_come_from_the_r2_mirror_when_github_fails(self):
+    def fetch_with(self, works):
+        """fetch() with downloads that succeed only from hosts containing `works`; the (url, sha256, hosts) tried."""
         got = []
 
         def download(url, dest, limit, sha256, **kw):
             got.append((url, sha256, kw["hosts"]))
-            if "github.com" in url:
-                raise dk_net.NetError("HTTP 404")
+            if works not in url:
+                raise dk_net.NetError("could not connect")
             with open(dest, "wb") as f:
                 f.truncate(limit)
 
         with mock.patch("dk_net.download", download), mock.patch("sml_assets.current", return_value="built"):
             A.fetch(self.data, "7zz")
+        return got
+
+    @small_fsr4()
+    def test_amds_files_come_from_gitlab_first(self):
+        got = self.fetch_with("gitlab.com")
         for name, spec in A.FSR4_FILES.items():
-            self.assertIn((spec["url"], spec["sha256"], A.HOSTS), got)
-            self.assertIn((A.MIRROR + name, spec["sha256"], A.MIRROR_HOSTS), got, "same SHA-256 from the mirror")
+            self.assertEqual([g for g in got if g[0].endswith(name)],
+                             [("https://gitlab.com/db1261/fsr4-files/-/raw/main/" + name, spec["sha256"], frozenset({"gitlab.com"}))])
             self.assertEqual(os.path.getsize(os.path.join(self.data, "fsr4", name)), spec["size"])
+
+    @small_fsr4()
+    def test_r2_is_next_then_github(self):
+        got = self.fetch_with("r2.dev")
+        for name, spec in A.FSR4_FILES.items():
+            self.assertEqual([u for u, _, _ in got if u.endswith(name)], ["https://gitlab.com/db1261/fsr4-files/-/raw/main/" + name, "https://pub-b170628a8d834de98909a5878680e8d8.r2.dev/fsr4/" + name])
+            self.assertIn(("https://pub-b170628a8d834de98909a5878680e8d8.r2.dev/fsr4/" + name, spec["sha256"],
+                           frozenset({"pub-b170628a8d834de98909a5878680e8d8.r2.dev"})), got)
+        shutil.rmtree(os.path.join(self.data, "fsr4"))  # a fresh install again
+        got = self.fetch_with("github.com")
+        for name, spec in A.FSR4_FILES.items():
+            self.assertEqual([u for u, _, _ in got if u.endswith(name)], ["https://gitlab.com/db1261/fsr4-files/-/raw/main/" + name, "https://pub-b170628a8d834de98909a5878680e8d8.r2.dev/fsr4/" + name, spec["url"]])
+            self.assertIn((spec["url"], spec["sha256"], A.HOSTS), got)
+
+    @small_fsr4()
+    def test_no_source_working_reports_the_error(self):
+        with self.assertRaises(dk_net.NetError):
+            self.fetch_with("nowhere")
 
     @small_fsr4()
     def test_a_cancelled_download_does_not_go_on_to_the_mirror(self):

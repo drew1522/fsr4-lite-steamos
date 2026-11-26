@@ -7,8 +7,10 @@
   force the Lite model is never used. OPTISCALER is the fallback when GitHub's API can't be reached at the first
   download.
 - AMD's FSR 4.1.2 files for DirectX 12 and Vulkan, from the FSR 4.1 Lite widget's file mirror (AMD-signed,
-  unmodified), pinned by size and SHA-256. GitHub first, then ROG Ally Life's R2 bucket (MIRROR, the widget's own
-  first source) when GitHub fails: the same files, held to the same size and SHA-256.
+  unmodified), pinned by size and SHA-256. Tried in order: the public db1261/fsr4-files project on GitLab, ROG Ally
+  Life's R2 bucket (the widget's own first source; some networks block r2.dev), then the old GitHub release (db1522,
+  suspended since 2026-11-20, kept in case it comes back). The same files from every source, held to the same size
+  and SHA-256.
 - REFramework: the newest nightly from praydog/REFramework-nightly, only once a Capcom RE Engine game that needs it is
   set up (fetch_reframework), looked for once a day after that."""
 import json
@@ -25,8 +27,11 @@ import dk_net
 
 HOSTS = frozenset({"github.com", "objects.githubusercontent.com", "release-assets.githubusercontent.com"})
 REDIRECTS = HOSTS - {"github.com"}
-MIRROR = "https://pub-b170628a8d834de98909a5878680e8d8.r2.dev/fsr4/"  # the widget's R2Files.Fsr4Folder
-MIRROR_HOSTS = frozenset({"pub-b170628a8d834de98909a5878680e8d8.r2.dev"})
+MIRRORS = (  # (folder URL, hosts it may use), tried in order before the GitHub URL in FSR4_FILES
+    ("https://gitlab.com/db1261/fsr4-files/-/raw/main/", frozenset({"gitlab.com"})),
+    ("https://pub-b170628a8d834de98909a5878680e8d8.r2.dev/fsr4/",  # the widget's R2Files.Fsr4Folder
+     frozenset({"pub-b170628a8d834de98909a5878680e8d8.r2.dev"})),
+)
 API_HOSTS = frozenset({"api.github.com"})
 API_HEADERS = {"Accept": "application/vnd.github+json", "User-Agent": "FSR4Lite-SteamMachine"}
 OPTI_API = "https://api.github.com/repos/optiscaler/OptiScaler-nightly/releases?per_page=10"
@@ -462,15 +467,17 @@ def runnable(sevenzip, data):
 
 
 def _fetch_fsr4(name, spec, path, cancelled, progress):
-    """One of AMD's files from GitHub, else from MIRROR (GitHub down, blocked, or the account unreachable)."""
-    try:
-        dk_net.download(spec["url"], path, spec["size"], spec["sha256"], hosts=HOSTS, redirects=REDIRECTS,
-                        deadline=1800, cancel=cancelled, progress=progress)
-    except dk_net.NetError:
-        if cancelled and cancelled():
-            raise
-        dk_net.download(MIRROR + name, path, spec["size"], spec["sha256"], hosts=MIRROR_HOSTS, redirects=False,
-                        deadline=1800, cancel=cancelled, progress=progress)
+    """One of AMD's files from each of MIRRORS in turn, then GitHub. Raises the last source's error when none
+    works."""
+    sources = [(base + name, hosts, hosts) for base, hosts in MIRRORS] + [(spec["url"], HOSTS, REDIRECTS)]
+    for i, (url, hosts, redirects) in enumerate(sources):
+        try:
+            dk_net.download(url, path, spec["size"], spec["sha256"], hosts=hosts, redirects=redirects,
+                            deadline=1800, cancel=cancelled, progress=progress)
+            return
+        except dk_net.NetError:
+            if i == len(sources) - 1 or (cancelled and cancelled()):
+                raise
 
 
 def fetch(data, sevenzip, progress=None, cancelled=None):

@@ -2,6 +2,13 @@
 
 All notable changes to FSR 4.1 Lite, newest first.
 
+## [2.2.50] - 2026-11-26
+
+### 🐛 Fixed
+- **Downloads:** a fresh install could stop with "could not connect" while getting AMD's FSR 4.1.2 files, because
+  some networks block the backup 2.2.49 added. They now come from GitLab first, then that backup, then GitHub, and
+  every file still has to match the exact size and fingerprint.
+
 ## [2.2.49] - 2026-11-20
 
 ### 🔧 Changed
