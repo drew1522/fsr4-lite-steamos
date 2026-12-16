@@ -2,6 +2,14 @@
 
 All notable changes to FSR 4.1 Lite, newest first.
 
+## [2.2.51] - 2026-12-16
+
+### 🔧 Changed
+- **Games:** Resident Evil 2, 3, 4, 7 and Village are now blocked with a reason on their card. They only get DLSS
+  through extra mods the plugin can't install (REFramework's pd-upscaler branch and PureDark's UpscalerBasePlugin),
+  and their own FSR 2 can't be swapped, so FSR 4.1 Lite never started in them. I tested Resident Evil 4 on my Steam
+  Machine to confirm it. Resident Evil Requiem still works. Games already set up can still be uninstalled.
+
 ## [2.2.50] - 2026-11-26
 
 ### 🐛 Fixed

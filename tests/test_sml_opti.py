@@ -300,6 +300,14 @@ class LinuxBuild(unittest.TestCase):
         self.assertIsNone(O.analyze(unity), "no Windows exe, so not a game the plugin can set up")
 
 
+class NotWorking(unittest.TestCase):
+    def test_the_resident_evil_games_that_need_mods_are_blocked_but_requiem_is_not(self):
+        for exe in ("re2.exe", "re3.exe", "RE4.exe", "re7.exe", "re8.exe"):
+            self.assertIn("PureDark's UpscalerBasePlugin", O.not_working(exe), exe)
+        for exe in ("re9.exe", "re5dx9.exe", "village.exe", ""):
+            self.assertEqual(O.not_working(exe), "", exe)
+
+
 class HasOverride(unittest.TestCase):
     def test_our_override_alone_next_to_others_or_quoted(self):
         for options in ("WINEDLLOVERRIDES=dxgi=n,b %command%", 'WINEDLLOVERRIDES="winmm=n,b;dxgi=n,b" %command%',

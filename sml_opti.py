@@ -292,6 +292,16 @@ NOT_WORKING = {
     **dict.fromkeys(("sanandreas.exe", "vicecity.exe", "libertycity.exe"),
                     "The GTA Definitive Edition games close at start whenever OptiScaler is loaded on SteamOS, so "
                     "installs are blocked. HDR mods like RenoDX still work in them on their own."),
+    # 2026-12-16, Resident Evil 4 (2023) on the Steam Machine: OptiScaler and REFramework load, the game offers only its
+    # own FSR 2, which is built into the exe, and OptiScaler's FSR 2 search finds nothing; NVIDIA spoofing on doesn't
+    # bring DLSS (the game never had it). OptiScaler's Compatibility List (2026-12-14) moved RE2, RE3, RE4, RE7 and
+    # Village to "Upscaler mods support": they need REFramework's pd-upscaler branch and PureDark's UpscalerBasePlugin
+    # (Nexus Mods, a login), and the RE4 wiki page says "In-game FSR2 inputs are not useable!". Resident Evil Requiem
+    # (re9.exe) works and isn't here.
+    **dict.fromkeys(("re2.exe", "re3.exe", "re4.exe", "re7.exe", "re8.exe"),
+                    "This Resident Evil only gets DLSS through extra mods FSR 4.1 Lite can't install (REFramework's "
+                    "pd-upscaler branch and PureDark's UpscalerBasePlugin), and its own FSR 2 can't be swapped, so "
+                    "installs are blocked."),
 }
 
 
