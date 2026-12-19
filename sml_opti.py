@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
 # Copyright (c) 2026 Steam Machine Life
 """FSR 4.1 Lite's one method: OptiScaler in the game's exe folder, set up the way the FSR 4.1 Lite widget for Windows
-sets it up (github.com/db1522/fsr4-lite-rog-ally): the game's upscaler goes through FidelityFX, FSR 4 is forced onto
+sets it up (github.com/drew1522/fsr4-lite-handheld): the game's upscaler goes through FidelityFX, FSR 4 is forced onto
 the INT8 Lite model, frame generation stays off, and OptiScaler's log tells whether Lite ran.
 
 Everything here is plain file work on the game's folder, recorded in a manifest so an uninstall puts back exactly

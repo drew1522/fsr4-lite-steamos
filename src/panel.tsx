@@ -345,7 +345,7 @@ export const Content: FC = () => {
       {infoRow("FSR 4", "By AMD. AMD's signed FSR 4.1.2 files, unmodified, made available to the community by TheRazerMD.")}
       {infoRow("REFramework", "By praydog (MIT). Added only to the Capcom RE Engine games OptiScaler needs it in, from its own GitHub, unmodified.")}
       {infoRow("Built on", "FSR4 Injector by Rayekkk (BSD-3-Clause): the plugin's library scan, launch options and updates.")}
-      {infoRow("Source", "github.com/db1522/fsr4-lite-steam-machine · BSD-3-Clause. 7-Zip by Igor Pavlov (LGPL). Not affiliated with AMD or Valve.")}
+      {infoRow("Source", "github.com/drew1522/fsr4-lite-steamos · BSD-3-Clause. 7-Zip by Igor Pavlov (LGPL). Not affiliated with AMD or Valve.")}
     </PanelSection>
   </Focusable></div>;
 

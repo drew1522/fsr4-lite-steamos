@@ -5,7 +5,7 @@
   "api_version": 1,
   "main": "main.py",
   "bin": "dist/index.js",
-  "version": "2.2.51",
+  "version": "2.2.52",
   "publish": {
     "tags": [
       "utilities",
@@ -13,6 +13,6 @@
       "performance"
     ],
     "description": "AMD's FSR 4.1.2 Lite model in your games on the Steam Machine, Steam Deck or any SteamOS device, through OptiScaler. One button per game.",
-    "image": "https://raw.githubusercontent.com/db1522/fsr4-lite-steam-machine/main/assets/banner.png"
+    "image": "https://raw.githubusercontent.com/drew1522/fsr4-lite-steamos/main/assets/banner.png"
   }
 }

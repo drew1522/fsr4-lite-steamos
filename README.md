@@ -3,8 +3,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/db1522/fsr4-lite-steam-machine/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/db1522/fsr4-lite-steam-machine?style=for-the-badge&label=release&color=1b9aff&labelColor=0d1117"></a>
-  <a href="https://github.com/db1522/fsr4-lite-steam-machine/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/db1522/fsr4-lite-steam-machine/total?cacheSeconds=3600&style=for-the-badge&color=1b9aff&labelColor=0d1117"></a>
+  <a href="https://github.com/drew1522/fsr4-lite-steamos/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/drew1522/fsr4-lite-steamos?style=for-the-badge&label=release&color=1b9aff&labelColor=0d1117"></a>
+  <a href="https://github.com/drew1522/fsr4-lite-steamos/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/drew1522/fsr4-lite-steamos/total?cacheSeconds=3600&style=for-the-badge&color=1b9aff&labelColor=0d1117"></a>
   <img alt="Steam Machine" src="https://img.shields.io/badge/Steam_Machine-RDNA_3-1b9aff?style=for-the-badge&labelColor=0d1117">
   <img alt="Works on any SteamOS device" src="https://img.shields.io/badge/works_on-any_SteamOS_device-1b9aff?style=for-the-badge&labelColor=0d1117">
   <img alt="Requires Decky Loader" src="https://img.shields.io/badge/requires-Decky_Loader-8fa3bc?style=for-the-badge&labelColor=0d1117">
@@ -14,7 +14,7 @@
 
 FSR 4.1 Lite is a Decky Loader plugin that runs AMD's FSR 4.1.2 Lite model in your games on the Steam Machine, the Steam Deck or any other device running SteamOS. Lite is the smaller ML upscaler AMD built for handheld chips. On the Steam Machine it costs about as much as FSR 3 and looks close to full FSR 4.1, which is the trade I've wanted since I started testing this hardware. Full FSR 4.1 runs through Proton Experimental too, but it can cost up to 20 FPS next to Lite. Lite is the FSR the Steam Machine should be using by default.
 
-It does it one way for every game, the same way my [FSR 4.1 Lite widget for Windows](https://github.com/db1522/fsr4-lite-rog-ally) does: OptiScaler goes next to the game, takes over the game's upscaler and runs FSR 4.1 Lite in its place. You press one button per game, and turning it off puts every file and launch option back as it was. No terminal. The widget has been downloaded over 54,000 times, and this plugin brings the same method to SteamOS.
+It does it one way for every game, the same way my [FSR 4.1 Lite widget for Windows](https://github.com/drew1522/fsr4-lite-handheld) does: OptiScaler goes next to the game, takes over the game's upscaler and runs FSR 4.1 Lite in its place. You press one button per game, and turning it off puts every file and launch option back as it was. No terminal. The widget has been downloaded over 54,000 times, and this plugin brings the same method to SteamOS.
 
 The full guide, with how I tested and what to pick in each game, is on Steam Machine Life: [FSR 4.1.2 Lite on the Steam Machine](https://steammachinelife.com/fsr-4-1-2-lite-steam-machine/).
 
@@ -129,7 +129,10 @@ The plugin downloads about 205 MB once: OptiScaler's newest nightly from its own
 
 ## Install
 
-1. Download `FSR4Lite-<version>.zip` from the [latest release](https://github.com/db1522/fsr4-lite-steam-machine/releases/latest). Use the browser in Desktop Mode, or copy the file to the Steam Machine's Downloads folder from another PC.
+On 2.2.51 or older? Those check my old GitHub account, which is gone, so they'll never find an update. Install the
+newest version by hand once with the steps below, and updates work on their own again after that.
+
+1. Download `FSR4Lite-<version>.zip` from the [latest release](https://github.com/drew1522/fsr4-lite-steamos/releases/latest). Use the browser in Desktop Mode, or copy the file to the Steam Machine's Downloads folder from another PC.
 2. In Gaming Mode, open the Quick Access Menu, then **Decky → Settings**, and turn on **Developer mode** under General.
 3. Open **Developer → Install Plugin from ZIP** and pick the file.
 4. Open **FSR 4.1 Lite** in Decky and press **Accept and download**.
@@ -173,7 +176,7 @@ Start with **Check setup** for the game. Each line says what's wrong and what to
 | Turned off: closed right after starting | The game closed at launch two times in a row with Lite on, so the plugin turned it off. Press **Install FSR 4.1 Lite** to try again, and save a report if it happens again. |
 | Blocked: OptiScaler can't run in it | The game is 32-bit, or OptiScaler is known not to run in it on SteamOS. The card says which. |
 
-Still stuck? Press **Save report to Downloads** in Check setup and [open an issue](https://github.com/db1522/fsr4-lite-steam-machine/issues/new?template=bug_report.yml) with the file.
+Still stuck? Press **Save report to Downloads** in Check setup and [open an issue](https://github.com/drew1522/fsr4-lite-steamos/issues/new?template=bug_report.yml) with the file.
 
 ## Uninstall
 

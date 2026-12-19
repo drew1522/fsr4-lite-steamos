@@ -32,7 +32,7 @@ import sml_assets  # noqa: E402
 import sml_opti  # noqa: E402
 import sml_watch  # noqa: E402  (catches Steam's interface freezing)
 
-REPOSITORY = "db1522/fsr4-lite-steam-machine"
+REPOSITORY = "drew1522/fsr4-lite-steamos"
 SEVENZIP = os.path.join(PLUGIN_DIR, "bin", "7zz")
 try:
     with open(os.path.join(PLUGIN_DIR, "plugin.json"), encoding="utf-8") as _f:

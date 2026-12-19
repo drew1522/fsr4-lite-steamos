@@ -7,10 +7,10 @@
   force the Lite model is never used. OPTISCALER is the fallback when GitHub's API can't be reached at the first
   download.
 - AMD's FSR 4.1.2 files for DirectX 12 and Vulkan, from the FSR 4.1 Lite widget's file mirror (AMD-signed,
-  unmodified), pinned by size and SHA-256. Tried in order: the public db1261/fsr4-files project on GitLab, ROG Ally
-  Life's R2 bucket (the widget's own first source; some networks block r2.dev), then the old GitHub release (db1522,
-  suspended since 2026-11-20, kept in case it comes back). The same files from every source, held to the same size
-  and SHA-256.
+  unmodified), pinned by size and SHA-256. Tried in order, the same as the Windows widget: the public
+  db1261/fsr4-files project on GitLab, then ROG Ally Life's R2 bucket (some networks block r2.dev). The old GitHub
+  release (db1522/fsr4-files) went away with that account in 2.2.52. The same files from every source, held to the
+  same size and SHA-256; a file a player already has at the right size is kept.
 - REFramework: the newest nightly from praydog/REFramework-nightly, only once a Capcom RE Engine game that needs it is
   set up (fetch_reframework), looked for once a day after that."""
 import json
@@ -27,7 +27,7 @@ import dk_net
 
 HOSTS = frozenset({"github.com", "objects.githubusercontent.com", "release-assets.githubusercontent.com"})
 REDIRECTS = HOSTS - {"github.com"}
-MIRRORS = (  # (folder URL, hosts it may use), tried in order before the GitHub URL in FSR4_FILES
+MIRRORS = (  # (folder URL, hosts it may use), tried in order
     ("https://gitlab.com/db1261/fsr4-files/-/raw/main/", frozenset({"gitlab.com"})),
     ("https://pub-b170628a8d834de98909a5878680e8d8.r2.dev/fsr4/",  # the widget's R2Files.Fsr4Folder
      frozenset({"pub-b170628a8d834de98909a5878680e8d8.r2.dev"})),
@@ -56,13 +56,9 @@ OPTISCALER = {
     "sha256": "74f20189e0ec76288c86d69057b3feb4750f4680118a9852fb743b343274ac1d",
     "folder": "optiscaler-20261024",  # where plugins before 2.2.17 kept it
 }
-FSR4_FILES = {
-    "amdxcffx64.dll": {"url": "https://github.com/db1522/fsr4-files/releases/download/v4.1.2/amdxcffx64.dll",
-                       "size": 85684104,
-                       "sha256": "c33a287f3048bf02311cae430b6a977500b94ca7b315cd7bff751e6b03e483e3"},
-    "amdvkffx64.dll": {"url": "https://github.com/db1522/fsr4-files/releases/download/v4.1.2/amdvkffx64.dll",
-                       "size": 72497568,
-                       "sha256": "80e761f7c8c0ec8ead7b321df01911baaf917defae51388d29eaecb1d6bc58bd"},
+FSR4_FILES = {  # FSR 4.1.2, from each of MIRRORS in turn
+    "amdxcffx64.dll": {"size": 85684104, "sha256": "c33a287f3048bf02311cae430b6a977500b94ca7b315cd7bff751e6b03e483e3"},
+    "amdvkffx64.dll": {"size": 72497568, "sha256": "80e761f7c8c0ec8ead7b321df01911baaf917defae51388d29eaecb1d6bc58bd"},
 }
 TOTAL = OPTISCALER["size"] + sum(f["size"] for f in FSR4_FILES.values())
 # REFramework (praydog, MIT) for the RE Engine games OptiScaler needs it in. Only its dinput8.dll is used, as its
@@ -467,9 +463,8 @@ def runnable(sevenzip, data):
 
 
 def _fetch_fsr4(name, spec, path, cancelled, progress):
-    """One of AMD's files from each of MIRRORS in turn, then GitHub. Raises the last source's error when none
-    works."""
-    sources = [(base + name, hosts, hosts) for base, hosts in MIRRORS] + [(spec["url"], HOSTS, REDIRECTS)]
+    """One of AMD's files from each of MIRRORS in turn. Raises the last source's error when none works."""
+    sources = [(base + name, hosts, hosts) for base, hosts in MIRRORS]
     for i, (url, hosts, redirects) in enumerate(sources):
         try:
             dk_net.download(url, path, spec["size"], spec["sha256"], hosts=hosts, redirects=redirects,

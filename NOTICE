@@ -28,7 +28,8 @@ FSR 4.1 Lite 2.0 and later:
   https://github.com/optiscaler/OptiScaler-nightly at setup, unmodified; its source is at
   https://github.com/optiscaler/OptiScaler.
 - AMD's FSR 4 files (amdxcffx64.dll, amdvkffx64.dll) are not included. The plugin downloads AMD's signed files,
-  unmodified, from https://github.com/db1522/fsr4-files at setup.
+  unmodified, at setup: from https://gitlab.com/db1261/fsr4-files, else from the FSR 4.1 Lite widget's own file
+  mirror. Each file must match its exact size and SHA-256.
 - shim/ (LGPL-2.1+) is no longer part of the plugin as of 2.0.
 - compat.json is a snapshot of each game's name, status, working upscaler inputs and OptiPatcher support from OptiScaler's community
   Compatibility List (https://github.com/optiscaler/OptiScaler/wiki/Compatibility-List), made by scripts/compat.py.

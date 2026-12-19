@@ -2,7 +2,6 @@
 """OptiScaler from its newest nightly, like the Windows widget's OptiScalerSource: which build is picked, when GitHub
 is asked, what a download has to pass before it's used, and the pinned fallback."""
 import os
-import shutil
 import unittest
 from unittest import mock
 
@@ -137,17 +136,21 @@ class Update(unittest.TestCase):
             self.assertEqual(os.path.getsize(os.path.join(self.data, "fsr4", name)), spec["size"])
 
     @small_fsr4()
-    def test_r2_is_next_then_github(self):
+    def test_r2_is_next_and_nothing_else(self):
         got = self.fetch_with("r2.dev")
         for name, spec in A.FSR4_FILES.items():
-            self.assertEqual([u for u, _, _ in got if u.endswith(name)], ["https://gitlab.com/db1261/fsr4-files/-/raw/main/" + name, "https://pub-b170628a8d834de98909a5878680e8d8.r2.dev/fsr4/" + name])
+            self.assertEqual([u for u, _, _ in got if u.endswith(name)],
+                             ["https://gitlab.com/db1261/fsr4-files/-/raw/main/" + name,
+                              "https://pub-b170628a8d834de98909a5878680e8d8.r2.dev/fsr4/" + name])
             self.assertIn(("https://pub-b170628a8d834de98909a5878680e8d8.r2.dev/fsr4/" + name, spec["sha256"],
                            frozenset({"pub-b170628a8d834de98909a5878680e8d8.r2.dev"})), got)
-        shutil.rmtree(os.path.join(self.data, "fsr4"))  # a fresh install again
-        got = self.fetch_with("github.com")
+        self.assertFalse([u for u, _, _ in got if "db1522" in u or "github.com" in u])
+
+    @small_fsr4()
+    def test_files_a_player_has_at_the_right_size_are_kept(self):
         for name, spec in A.FSR4_FILES.items():
-            self.assertEqual([u for u, _, _ in got if u.endswith(name)], ["https://gitlab.com/db1261/fsr4-files/-/raw/main/" + name, "https://pub-b170628a8d834de98909a5878680e8d8.r2.dev/fsr4/" + name, spec["url"]])
-            self.assertIn((spec["url"], spec["sha256"], A.HOSTS), got)
+            touch(os.path.join(self.data, "fsr4", name), b"x" * spec["size"])
+        self.assertEqual(self.fetch_with("nowhere"), [])
 
     @small_fsr4()
     def test_no_source_working_reports_the_error(self):

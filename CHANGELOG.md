@@ -2,6 +2,18 @@
 
 All notable changes to FSR 4.1 Lite, newest first.
 
+## [2.2.52] - 2026-12-19
+
+### 🔧 Changed
+- **Updates:** FSR 4.1 Lite has a new home on GitHub: github.com/drew1522/fsr4-lite-steamos. My old account is gone,
+  so 2.2.51 and older can't find updates anymore. Install this version by hand once (download
+  `FSR4Lite-2.2.52.zip` from the release, then Decky > Developer > Install Plugin from ZIP), and updates come in on
+  their own again after that. Your games stay set up.
+- **Downloads:** AMD's FSR 4.1.2 files come from GitLab, then the Windows widget's own mirror, the same order the
+  widget uses. Files you already have are kept, and every file still has to match its exact size and fingerprint.
+- **Links:** the README, the plugin's About section and the Windows widget link point at the new home
+  (github.com/drew1522/fsr4-lite-handheld for the widget).
+
 ## [2.2.51] - 2026-12-16
 
 ### 🔧 Changed
