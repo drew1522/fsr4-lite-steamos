@@ -2,6 +2,12 @@
 
 All notable changes to FSR 4.1 Lite, newest first.
 
+## [Unreleased]
+
+### 🐛 Fixed
+- **Your games:** after a restart, games on an SD card could be missing from the list until you pressed Rescan library,
+  because the plugin looked for games before the card was mounted. It now looks again by itself once the card is there.
+
 ## [2.2.53] - 2026-12-29
 
 ### ✨ Added

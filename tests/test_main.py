@@ -216,6 +216,31 @@ class Flow(unittest.TestCase):
         self.run_(self.p.scan_games())
         self.assertEqual(os.path.normpath(self.p._game(42)["install_dir"]), os.path.normpath(self.game))
 
+    def test_games_on_an_sd_card_mounted_after_the_scan_appear_by_themselves(self):
+        steam = os.path.join(self.home, ".local", "share", "Steam")
+        card, away = os.path.join(self.home, "sdcard"), os.path.join(self.home, "not-mounted")
+        touch(os.path.join(card, "steamapps", "appmanifest_43.acf"),
+              b'"AppState"\n{\n"appid" "43"\n"name" "Card Game"\n"installdir" "Card Game"\n}\n')
+        touch(os.path.join(card, "steamapps", "common", "Card Game", "card.exe"), b"game" * 50)
+        shortcut = os.path.join(card, "Shortcut Game", "shortcut.exe")
+        touch(shortcut, b"game" * 50)
+        touch(os.path.join(steam, "steamapps", "libraryfolders.vdf"),
+              ('"libraryfolders"\n{\n"1"\n{\n"path" "%s"\n}\n}\n' % card.replace("\\", "\\\\")).encode())
+        touch(os.path.join(steam, "userdata", "1", "config", "shortcuts.vdf"),
+              b"\x00shortcuts\x00\x000\x00\x02appid\x00\x2c\x00\x00\x00\x01AppName\x00Shortcut Game\x00"
+              b"\x01Exe\x00" + shortcut.encode() + b"\x00\x08\x08\x08")
+
+        def names():
+            return [g["name"] for g in self.run_(self.p.get_state())["state"]["games"]]
+        os.rename(card, away)  # the plugin starts before the card is mounted
+        self.run_(self.p.scan_games())
+        with mock.patch.object(main, "scan_library", side_effect=AssertionError("nothing came back")):
+            self.assertEqual(names(), ["Test Game"])
+        os.rename(away, card)
+        self.assertEqual(names(), ["Card Game", "Shortcut Game", "Test Game"])
+        with mock.patch.object(main, "scan_library", side_effect=AssertionError("scanned already")):
+            self.assertEqual(len(names()), 3)
+
     def test_a_game_installed_as_its_linux_version_is_named_so_the_card_can_say_to_force_proton(self):
         apps = os.path.join(self.home, ".local", "share", "Steam", "steamapps")
         touch(os.path.join(apps, "appmanifest_2929250.acf"),

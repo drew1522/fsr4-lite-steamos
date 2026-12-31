@@ -84,12 +84,13 @@ def _with_overrides(options, manifest):
     return sml_opti.with_override(options, "dinput8.dll") if manifest.get("reframework") else options
 
 
-def scan_library(steam_root, exes=None, linux=None):
+def scan_library(steam_root, exes=None, linux=None, away=None):
     """Every Steam game and non-Steam shortcut with a game exe. Games without upscaler files stay in the scan, like
     in the widget (many build FSR 2 or 3 in, which OptiScaler can search for); the panel offers them only while they
     run, not in the library list. exes: str(appid) -> the exe the game was seen running (relative to its folder),
     used instead of the folder guess. linux: a list that gets the app id of every Steam game installed as its native
-    Linux version (no Windows exe), so the card can say to force Proton instead of "Not found"."""
+    Linux version (no Windows exe), so the card can say to force Proton instead of "Not found". away: a list that
+    gets every library and shortcut folder that isn't there, like an SD card's before it's mounted."""
     games = []
     listed = fsr4_games.library_apps(steam_root)
     found = {}  # appid -> (Steam lists it in this library, the game's index in games)
@@ -98,6 +99,8 @@ def scan_library(steam_root, exes=None, linux=None):
         try:
             names = [n for n in os.listdir(apps) if n.startswith("appmanifest_") and n.endswith(".acf")]
         except OSError:
+            if away is not None and not os.path.isdir(apps):
+                away.append(apps)
             continue
         for name in names:
             try:
@@ -131,6 +134,8 @@ def scan_library(steam_root, exes=None, linux=None):
         root = os.path.dirname(exe)
         if os.path.isdir(root):
             games.append((appid, name, root, exe, True))
+        elif away is not None:
+            away.append(root)
     out = []
     for appid, name, root, exe, nonsteam in games:
         info = sml_opti.analyze(root, exe)
@@ -184,6 +189,7 @@ class Plugin:
             self.sharpness = {}
             self.games, self.scanned, self._scan_task = [], False, None
             self.linux = []  # app ids of games installed as their Linux version (scan_library)
+            self.away = []  # folders the last scan didn't find (scan_library)
             self.download = {"state": "idle", "done": 0, "total": sml_assets.TOTAL, "error": ""}
             self.assets_ok = False
             self.lock = asyncio.Lock()
@@ -290,6 +296,10 @@ class Plugin:
         every set-up game that isn't running brought up to it. A game that was running gets it once it's closed."""
         await asyncio.sleep(20)
         while True:
+            try:
+                await self._scan_returned()
+            except Exception as e:  # noqa: BLE001
+                decky.logger.warning(f"rescan: {e!r}")
             try:
                 await self._check_builds(force=False)
             except Exception as e:  # noqa: BLE001 - the loop must survive anything
@@ -587,15 +597,22 @@ class Plugin:
 
     @rpc
     async def get_state(self) -> dict:
+        await self._scan_returned()
         return dk_rpc.ok(await self._state())
 
     @rpc
     async def scan_games(self) -> dict:
-        linux = []
-        self.games = await asyncio.to_thread(scan_library, _steam_root(), dict(self.exes), linux)
-        self.linux = linux
+        linux, away = [], []
+        self.games = await asyncio.to_thread(scan_library, _steam_root(), dict(self.exes), linux, away)
+        self.linux, self.away = linux, away
         self.scanned = True
         return dk_rpc.ok(await self._state())
+
+    async def _scan_returned(self):
+        """Scans again once a folder the last scan didn't find is there. At boot the plugin can start before an SD card
+        is mounted, and the card's games were missing until Rescan library."""
+        if await asyncio.to_thread(lambda: any(map(os.path.isdir, self.away))):
+            await self.scan_games()
 
     # ---- downloads ----
 
